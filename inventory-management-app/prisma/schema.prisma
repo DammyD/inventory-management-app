@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MovementReason {
+  PURCHASE
+  SALE
+  RETURN
+  DAMAGE
+  ADJUSTMENT
+}
+
+model Product {
+  id        Int       @id @default(autoincrement())
+  brand     String
+  name      String
+  type      String
+  imageUrl  String?
+  priceKobo Int
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  variants  Variant[]
+}
+
+model Variant {
+  id           Int             @id @default(autoincrement())
+  productId    Int
+  product      Product         @relation(fields: [productId], references: [id])
+  color        String
+  size         Int
+  sku          String          @unique
+  reorderLevel Int             @default(2)
+  movements    StockMovement[]
+
+  @@unique([productId, color, size])
+}
+
+model StockMovement {
+  id             Int            @id @default(autoincrement())
+  variantId      Int
+  variant        Variant        @relation(fields: [variantId], references: [id])
+  quantityChange Int
+  reason         MovementReason
+  note           String?
+  createdAt      DateTime       @default(now())
+}
