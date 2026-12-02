@@ -28,6 +28,7 @@ async function StockContent() {
     await connection();
 
     const variants = await prisma.variant.findMany({
+        where: { product: { archivedAt: null } },
         include: { product: true },
         orderBy: [{ productId: "asc" }, { color: "asc" }, { size: "asc" }],
     });
