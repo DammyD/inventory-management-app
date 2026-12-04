@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { createProduct } from "@/app/products/actions";
+import { createProduct } from "@/app/(app)/products/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 

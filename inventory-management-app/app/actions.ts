@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "../lib/prisma";
+import { getSession } from "@/lib/session";
 
 const reasonSign = { PURCHASE: 1, RETURN: 1, SALE: -1, DAMAGE: -1 } as const;
 type AllowedReason = keyof typeof reasonSign;
@@ -14,6 +15,11 @@ export async function recordMovement(
   _prev: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+    const session = await getSession();
+  if (!session) {
+    return { ok: false, message: "Please sign in." };
+  }
+
   const variantId = Number(formData.get("variantId"));
   const quantity = Number(formData.get("quantity"));
   const reason = String(formData.get("reason"));

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/session";
 
 export type ProductFormState = { ok: boolean; message: string } | null;
 
@@ -16,6 +17,11 @@ export async function createProduct(
   _prev: ProductFormState,
   formData: FormData
 ): Promise<ProductFormState> {
+    const session = await getSession();
+  if (!session) {
+    return { ok: false, message: "Please sign in." };
+  }
+
   const brand = String(formData.get("brand") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
   const type = String(formData.get("type") ?? "").trim();
@@ -100,6 +106,11 @@ export async function updateProduct(
   _prev: ProductFormState,
   formData: FormData
 ): Promise<ProductFormState> {
+    const session = await getSession();
+  if (!session) {
+    return { ok: false, message: "Please sign in." };
+  }
+
   const id = Number(formData.get("id"));
   const brand = String(formData.get("brand") ?? "").trim();
   const name = String(formData.get("name") ?? "").trim();
@@ -144,6 +155,11 @@ export async function archiveProduct(
   _prev: ProductFormState,
   formData: FormData
 ): Promise<ProductFormState> {
+    const session = await getSession();
+  if (!session) {
+    return { ok: false, message: "Please sign in." };
+  }
+
   const id = Number(formData.get("id"));
   if (!Number.isInteger(id) || id <= 0) {
     return { ok: false, message: "Invalid product." };

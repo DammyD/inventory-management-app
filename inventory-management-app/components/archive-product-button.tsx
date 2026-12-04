@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { archiveProduct } from "@/app/products/actions";
+import { archiveProduct } from "@/app/(app)/products/actions";
 import { Button } from "@/components/ui/button";
 
 export function ArchiveProductButton({ productId }: { productId: number }) {

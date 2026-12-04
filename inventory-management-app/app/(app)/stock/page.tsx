@@ -15,6 +15,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { requireUser } from "@/lib/session";
 
 export default function StockPage() {
     return (
@@ -26,6 +27,7 @@ export default function StockPage() {
 
 async function StockContent() {
     await connection();
+    await requireUser();
 
     const variants = await prisma.variant.findMany({
         where: { product: { archivedAt: null } },

@@ -14,6 +14,7 @@ import {
 import { buttonVariants, Button } from "@/components/ui/button";
 import { ArchiveProductButton } from "@/components/archive-product-button";
 import { Input } from "@/components/ui/input";
+import { requireUser } from "@/lib/session";
 
 const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" });
 
@@ -29,6 +30,7 @@ export default function ProductsPage({ searchParams }: { searchParams: SearchPar
 
 async function ProductsContent({ searchParams }: { searchParams: SearchParams }) {
     await connection();
+    await requireUser();
 
     const { q = "", type = "" } = await searchParams;
     const search = q.trim();

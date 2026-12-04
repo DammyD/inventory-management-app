@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation";
+import { signOut } from "@/lib/auth-client";
+import { Button } from "@/components/ui/button";
 
 const links = [
   { href: "/stock", label: "Stock" },
@@ -10,6 +13,7 @@ const links = [
 ];
 
 export function AppSidebar() {
+  const router = useRouter();
   const pathname = usePathname();
 
   return (
@@ -29,6 +33,18 @@ export function AppSidebar() {
           </Link>
         ))}
       </nav>
+      <Button
+        variant="outline"
+        size="sm"
+        className="mt-6 w-full"
+        onClick={async () => {
+          await signOut();
+          router.push("/sign-in");
+          router.refresh();
+        }}
+      >
+        Sign out
+      </Button>
     </aside>
   );
 }

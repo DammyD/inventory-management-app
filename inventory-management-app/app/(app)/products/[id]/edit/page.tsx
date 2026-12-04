@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
+import { requireUser } from "@/lib/session";
 import { EditProductForm } from "@/components/edit-product-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Suspense } from "react";
 
 export default function EditProductPage({
   params,
@@ -21,8 +22,10 @@ async function EditProductContent({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireUser();
+
   const { id } = await params;
- const productId = Number(id);
+  const productId = Number(id);
   if (!Number.isInteger(productId)) notFound();
 
   const product = await prisma.product.findUnique({ where: { id: productId } });
