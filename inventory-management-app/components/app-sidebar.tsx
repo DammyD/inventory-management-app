@@ -1,20 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { useRouter } from "next/navigation";
 import { signOut } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 
-const links = [
+const baseLinks = [
   { href: "/stock", label: "Stock" },
   { href: "/products", label: "Products" },
 ];
 
-export function AppSidebar() {
-  const router = useRouter();
+export function AppSidebar({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const links = isAdmin ? [...baseLinks, { href: "/users", label: "Users" }] : baseLinks;
 
   return (
     <aside className="w-56 shrink-0 border-r bg-muted/40 p-4">

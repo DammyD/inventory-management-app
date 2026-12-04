@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { getSession, isAdmin } from "@/lib/session";
 
 export type ProductFormState = { ok: boolean; message: string } | null;
 
@@ -20,6 +20,9 @@ export async function createProduct(
     const session = await getSession();
   if (!session) {
     return { ok: false, message: "Please sign in." };
+  }
+  if (!(await isAdmin(session.user.id))) {
+    return { ok: false, message: "Only admins can do this." };
   }
 
   const brand = String(formData.get("brand") ?? "").trim();
@@ -106,9 +109,12 @@ export async function updateProduct(
   _prev: ProductFormState,
   formData: FormData
 ): Promise<ProductFormState> {
-    const session = await getSession();
+     const session = await getSession();
   if (!session) {
     return { ok: false, message: "Please sign in." };
+  }
+  if (!(await isAdmin(session.user.id))) {
+    return { ok: false, message: "Only admins can do this." };
   }
 
   const id = Number(formData.get("id"));
@@ -155,9 +161,12 @@ export async function archiveProduct(
   _prev: ProductFormState,
   formData: FormData
 ): Promise<ProductFormState> {
-    const session = await getSession();
+     const session = await getSession();
   if (!session) {
     return { ok: false, message: "Please sign in." };
+  }
+  if (!(await isAdmin(session.user.id))) {
+    return { ok: false, message: "Only admins can do this." };
   }
 
   const id = Number(formData.get("id"));

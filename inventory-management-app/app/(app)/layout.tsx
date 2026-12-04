@@ -1,12 +1,14 @@
 import { Suspense } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
-import { requireUser } from "@/lib/session";
+import { isAdmin, requireUser } from "@/lib/session";
 
 async function AuthGate({ children }: { children: React.ReactNode }) {
-  await requireUser();
+  const session = await requireUser();
+  const admin = await isAdmin(session.user.id);
+
   return (
     <div className="flex min-h-screen">
-      <AppSidebar />
+      <AppSidebar isAdmin={admin} />
       <main className="flex-1 p-6 md:p-8">{children}</main>
     </div>
   );
