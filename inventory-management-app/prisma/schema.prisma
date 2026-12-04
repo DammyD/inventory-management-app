@@ -42,6 +42,7 @@ model Variant {
   sku          String          @unique
   reorderLevel Int             @default(2)
   movements    StockMovement[]
+  orderItems   OrderItem[]
 
   @@unique([productId, color, size])
 }
@@ -54,6 +55,8 @@ model StockMovement {
   reason         MovementReason
   note           String?
   createdAt      DateTime       @default(now())
+  orderId        Int?
+  order          Order?         @relation(fields: [orderId], references: [id])
 }
 
 model User {
@@ -124,4 +127,39 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+enum OrderStatus {
+  PAID
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+model Order {
+  id              Int             @id @default(autoincrement())
+  customerName    String
+  customerPhone   String
+  deliveryAddress String
+  deliveryChannel String
+  paymentRef      String?
+  status          OrderStatus     @default(PAID)
+  paidAt          DateTime        @default(now())
+  createdById     String
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  items           OrderItem[]
+  movements       StockMovement[]
+}
+
+model OrderItem {
+  id            Int     @id @default(autoincrement())
+  orderId       Int
+  order         Order   @relation(fields: [orderId], references: [id])
+  variantId     Int
+  variant       Variant @relation(fields: [variantId], references: [id])
+  quantity      Int
+  unitPriceKobo Int
 }

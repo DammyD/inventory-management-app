@@ -15,8 +15,9 @@ import {
 import { buttonVariants, Button } from "@/components/ui/button";
 import { ArchiveProductButton } from "@/components/archive-product-button";
 import { Input } from "@/components/ui/input";
+import { naira } from "@/lib/format";
 
-const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" });
+// const naira = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN" });
 
 type SearchParams = Promise<{ q?: string; type?: string }>;
 

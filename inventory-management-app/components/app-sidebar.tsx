@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 const baseLinks = [
   { href: "/stock", label: "Stock" },
   { href: "/products", label: "Products" },
+  { href: "/orders", label: "Orders" },
 ];
 
 export function AppSidebar({ isAdmin }: { isAdmin: boolean }) {
