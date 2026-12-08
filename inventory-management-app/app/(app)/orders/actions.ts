@@ -23,6 +23,12 @@ export async function createOrder(
   const deliveryAddress = String(formData.get("deliveryAddress") ?? "").trim();
   const deliveryChannel = String(formData.get("deliveryChannel") ?? "").trim();
   const paymentRef = String(formData.get("paymentRef") ?? "").trim();
+const adjustmentRaw = String(formData.get("priceAdjustment") ?? "").trim();
+  const adjustmentNaira = adjustmentRaw === "" ? 0 : Number(adjustmentRaw);
+  if (!Number.isFinite(adjustmentNaira) || Math.abs(adjustmentNaira) > 10000000) {
+    return { ok: false, message: "Enter the price adjustment as a number, or leave it empty." };
+  }
+  const priceAdjustmentKobo = Math.round(adjustmentNaira * 100);
 
   if (!customerName || !customerPhone || !deliveryAddress || !deliveryChannel) {
     return {
@@ -38,22 +44,27 @@ export async function createOrder(
     return { ok: false, message: "Add at least one item." };
   }
 
-  const items: { variantId: number; quantity: number }[] = [];
+   const requestedRaw = formData.getAll("requestedVariantId").map(String);
+
+  const items: { variantId: number; quantity: number; requestedVariantId: number | null }[] = [];
   for (let i = 0; i < variantIds.length; i++) {
     const variantId = variantIds[i];
     const quantity = quantities[i];
+    const requestedVariantId = requestedRaw[i] ? Number(requestedRaw[i]) : null;
     if (
       !Number.isInteger(variantId) ||
       variantId <= 0 ||
       !Number.isInteger(quantity) ||
-      quantity <= 0
+      quantity <= 0 ||
+      (requestedVariantId !== null &&
+        (!Number.isInteger(requestedVariantId) || requestedVariantId <= 0))
     ) {
       return {
         ok: false,
         message: "Each item needs a variant and a whole number quantity above zero.",
       };
     }
-    items.push({ variantId, quantity });
+    items.push({ variantId, quantity, requestedVariantId });
   }
 
   let orderId: number;
@@ -64,6 +75,7 @@ export async function createOrder(
       deliveryAddress,
       deliveryChannel,
       paymentRef: paymentRef || null,
+      priceAdjustmentKobo: priceAdjustmentKobo,
       items,
       createdById: session.user.id,
     });

@@ -2,27 +2,63 @@ import { prisma } from "./prisma";
 
 export class OrderError extends Error {}
 
+export type OrderItemInput = {
+  variantId: number;
+  quantity: number;
+  requestedVariantId?: number | null;
+};
+
 export type OrderInput = {
   customerName: string;
   customerPhone: string;
   deliveryAddress: string;
   deliveryChannel: string;
   paymentRef: string | null;
-  items: { variantId: number; quantity: number }[];
+  items: OrderItemInput[];
   createdById: string;
+  priceAdjustmentKobo?: number;
 };
 
 export async function placeOrder(input: OrderInput) {
-  const wanted = new Map<number, number>();
+  const merged = new Map<
+    string,
+    { variantId: number; requestedVariantId: number | null; quantity: number }
+  >();
   for (const item of input.items) {
-    wanted.set(item.variantId, (wanted.get(item.variantId) ?? 0) + item.quantity);
+    const requestedVariantId =
+      item.requestedVariantId && item.requestedVariantId !== item.variantId
+        ? item.requestedVariantId
+        : null;
+    const key = `${item.variantId}:${requestedVariantId ?? ""}`;
+    const existing = merged.get(key);
+    if (existing) {
+      existing.quantity += item.quantity;
+    } else {
+      merged.set(key, {
+        variantId: item.variantId,
+        requestedVariantId,
+        quantity: item.quantity,
+      });
+    }
+  }
+  const lines = [...merged.values()];
+
+  const wanted = new Map<number, number>();
+  for (const line of lines) {
+    wanted.set(line.variantId, (wanted.get(line.variantId) ?? 0) + line.quantity);
   }
   const ids = [...wanted.keys()].sort((a, b) => a - b);
+  const lookupIds = [
+    ...new Set([
+      ...ids,
+      ...lines.flatMap((l) => (l.requestedVariantId ? [l.requestedVariantId] : [])),
+    ]),
+  ];
 
   return prisma.$transaction(
     async (tx) => {
       // --- row locks start ---
-      // Lock in a fixed order so two orders can never wait on each other.
+      // Lock the variants being sent, in a fixed order, so two orders can never wait on each other.
       for (const id of ids) {
         const locked = await tx.$queryRaw<{ id: number }[]>`
           SELECT id FROM "Variant" WHERE id = ${id} FOR UPDATE
@@ -34,7 +70,7 @@ export async function placeOrder(input: OrderInput) {
       // --- row locks end ---
 
       const variants = await tx.variant.findMany({
-        where: { id: { in: ids } },
+        where: { id: { in: lookupIds } },
         include: { product: true },
       });
       const byId = new Map(variants.map((v) => [v.id, v]));
@@ -48,7 +84,6 @@ export async function placeOrder(input: OrderInput) {
         totals.map((t) => [t.variantId, t._sum.quantityChange ?? 0])
       );
 
-      const lines: { variantId: number; quantity: number; unitPriceKobo: number }[] = [];
       for (const id of ids) {
         const variant = byId.get(id);
         if (!variant) {
@@ -65,7 +100,34 @@ export async function placeOrder(input: OrderInput) {
             `Not enough stock for ${label}: ${onHand} on hand, ${quantity} requested.`
           );
         }
-        lines.push({ variantId: id, quantity, unitPriceKobo: variant.product.priceKobo });
+      }
+
+      const orderLines = lines.map((line) => {
+        const variant = byId.get(line.variantId);
+        if (!variant) {
+          throw new OrderError("One of the items no longer exists.");
+        }
+        const requested = line.requestedVariantId ? byId.get(line.requestedVariantId) : null;
+        if (line.requestedVariantId && !requested) {
+          throw new OrderError("The originally requested item no longer exists.");
+        }
+        // What the customer paid for decides the price: the requested item if substituted.
+        const priceSource = requested ?? variant;
+        return {
+          variantId: line.variantId,
+          requestedVariantId: line.requestedVariantId,
+          quantity: line.quantity,
+          unitPriceKobo: priceSource.product.priceKobo,
+        };
+      });
+
+      const itemsTotal = orderLines.reduce(
+        (sum, line) => sum + line.unitPriceKobo * line.quantity,
+        0
+      );
+      const priceAdjustmentKobo = input.priceAdjustmentKobo ?? 0;
+      if (itemsTotal + priceAdjustmentKobo < 0) {
+        throw new OrderError("The price adjustment is larger than the order total.");
       }
 
       const created = await tx.order.create({
@@ -75,13 +137,14 @@ export async function placeOrder(input: OrderInput) {
           deliveryAddress: input.deliveryAddress,
           deliveryChannel: input.deliveryChannel,
           paymentRef: input.paymentRef,
+          priceAdjustmentKobo: priceAdjustmentKobo,
           createdById: input.createdById,
-          items: { create: lines },
+          items: { create: orderLines },
         },
       });
 
       await tx.stockMovement.createMany({
-        data: lines.map((line) => ({
+        data: orderLines.map((line) => ({
           variantId: line.variantId,
           quantityChange: -line.quantity,
           reason: "SALE" as const,

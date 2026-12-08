@@ -10,6 +10,8 @@ const baseLinks = [
   { href: "/stock", label: "Stock" },
   { href: "/products", label: "Products" },
   { href: "/orders", label: "Orders" },
+  { href: "/waitlist", label: "Waitlist" },
+  { href: "/account", label: "Account" },
 ];
 
 export function AppSidebar({ isAdmin }: { isAdmin: boolean }) {

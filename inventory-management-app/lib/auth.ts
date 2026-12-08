@@ -6,5 +6,9 @@ import { admin } from "better-auth/plugins";
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
   emailAndPassword: { enabled: true, disableSignUp: true },
-    plugins: [admin()],
+      plugins: [
+    admin({
+      bannedUserMessage: "This account has been deactivated. Please contact the shop owner.",
+    }),
+  ],
 });

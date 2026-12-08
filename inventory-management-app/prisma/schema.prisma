@@ -42,7 +42,9 @@ model Variant {
   sku          String          @unique
   reorderLevel Int             @default(2)
   movements    StockMovement[]
-  orderItems   OrderItem[]
+  orderItems     OrderItem[] @relation("FulfilledVariant")
+  requestedItems OrderItem[] @relation("RequestedVariant")
+  waitlistEntries WaitlistEntry[]
 
   @@unique([productId, color, size])
 }
@@ -145,6 +147,7 @@ model Order {
   deliveryAddress String
   deliveryChannel String
   paymentRef      String?
+  priceAdjustmentKobo Int         @default(0)
   status          OrderStatus     @default(PAID)
   paidAt          DateTime        @default(now())
   createdById     String
@@ -155,11 +158,34 @@ model Order {
 }
 
 model OrderItem {
-  id            Int     @id @default(autoincrement())
-  orderId       Int
-  order         Order   @relation(fields: [orderId], references: [id])
+  id                 Int      @id @default(autoincrement())
+  orderId            Int
+  order              Order    @relation(fields: [orderId], references: [id])
+  variantId          Int
+  variant            Variant  @relation("FulfilledVariant", fields: [variantId], references: [id])
+  requestedVariantId Int?
+  requestedVariant   Variant? @relation("RequestedVariant", fields: [requestedVariantId], references: [id])
+  quantity           Int
+  unitPriceKobo      Int
+}
+
+enum WaitlistStatus {
+  WAITING
+  NOTIFIED
+  CLOSED
+}
+
+model WaitlistEntry {
+  id            Int            @id @default(autoincrement())
+  customerName  String
+  customerPhone String
   variantId     Int
-  variant       Variant @relation(fields: [variantId], references: [id])
-  quantity      Int
-  unitPriceKobo Int
+  variant       Variant        @relation(fields: [variantId], references: [id])
+  quantity      Int            @default(1)
+  refundKobo    Int?
+  note          String?
+  status        WaitlistStatus @default(WAITING)
+  createdById   String
+  createdAt     DateTime       @default(now())
+  notifiedAt    DateTime?
 }

@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
 import { CreateUserForm } from "@/components/create-user-form";
+import { UserActions } from "@/components/user-actions";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -24,10 +25,17 @@ export default function UsersPage() {
 
 async function UsersContent() {
   await connection();
-  await requireAdmin();
+  const session = await requireAdmin();
 
   const users = await prisma.user.findMany({
-    select: { id: true, name: true, email: true, role: true, createdAt: true },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      banned: true,
+      createdAt: true,
+    },
     orderBy: { createdAt: "asc" },
   });
 
@@ -55,12 +63,15 @@ async function UsersContent() {
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Role</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead>Created</TableHead>
+                <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {users.map((u) => {
                 const admin = u.role?.split(",").includes("admin") ?? false;
+                const banned = Boolean(u.banned);
                 return (
                   <TableRow key={u.id}>
                     <TableCell>{u.name}</TableCell>
@@ -70,7 +81,19 @@ async function UsersContent() {
                         {admin ? "Admin" : "Staff"}
                       </Badge>
                     </TableCell>
+                    <TableCell>
+                      <Badge variant={banned ? "destructive" : "secondary"}>
+                        {banned ? "Deactivated" : "Active"}
+                      </Badge>
+                    </TableCell>
                     <TableCell>{u.createdAt.toLocaleDateString("en-NG")}</TableCell>
+                    <TableCell>
+                      <UserActions
+                        userId={u.id}
+                        banned={banned}
+                        isSelf={u.id === session.user.id}
+                      />
+                    </TableCell>
                   </TableRow>
                 );
               })}

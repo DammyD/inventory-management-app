@@ -40,9 +40,10 @@ async function NewOrderContent() {
         </CardHeader>
         <CardContent>
           <OrderForm
-            options={variants.map((v) => ({
+              options={variants.map((v) => ({
               id: v.id,
               label: `${v.product.brand} ${v.product.name}, ${v.color}, size ${v.size} (${onHandById.get(v.id) ?? 0} in stock)`,
+              priceKobo: v.product.priceKobo,
             }))}
           />
         </CardContent>

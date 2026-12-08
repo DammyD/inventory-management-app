@@ -66,6 +66,20 @@ export async function recordMovement(
     throw error;
   }
 
+  let waiting = 0;
+  if (change > 0) {
+    waiting = await prisma.waitlistEntry.count({
+      where: { variantId, status: "WAITING" },
+    });
+  }
+
   revalidatePath("/stock");
-  return { ok: true, message: "Movement recorded." };
+  revalidatePath("/waitlist");
+  return {
+    ok: true,
+    message:
+      waiting > 0
+        ? `Movement recorded. ${waiting} ${waiting === 1 ? "customer is" : "customers are"} waiting for this item, see the Waitlist.`
+        : "Movement recorded.",
+  };
 }

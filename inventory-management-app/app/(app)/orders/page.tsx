@@ -37,7 +37,14 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
 
   const orders = await prisma.order.findMany({
     where: showAll ? {} : { status: { in: ["PAID", "PACKED", "SHIPPED"] } },
-    include: { items: { include: { variant: { include: { product: true } } } } },
+    include: {
+      items: {
+        include: {
+          variant: { include: { product: true } },
+          requestedVariant: { include: { product: true } },
+        },
+      },
+    },
     orderBy: { paidAt: showAll ? "desc" : "asc" },
   });
 
@@ -87,10 +94,11 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
             </TableHeader>
             <TableBody>
               {orders.map((order) => {
-                const total = order.items.reduce(
+                const itemsTotal = order.items.reduce(
                   (sum, item) => sum + item.unitPriceKobo * item.quantity,
                   0
                 );
+                const total = itemsTotal + order.priceAdjustmentKobo;
                 return (
                   <TableRow key={order.id}>
                     <TableCell>{order.id}</TableCell>
@@ -104,10 +112,24 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
                         <div key={item.id}>
                           {item.quantity} x {item.variant.product.name}, {item.variant.color},{" "}
                           {item.variant.size}
+                          {item.requestedVariant && (
+                            <div className="text-xs text-muted-foreground">
+                              substituted for {item.requestedVariant.product.name},{" "}
+                              {item.requestedVariant.color}, {item.requestedVariant.size}
+                            </div>
+                          )}
                         </div>
                       ))}
                     </TableCell>
-                    <TableCell>{naira.format(total / 100)}</TableCell>
+                    <TableCell>
+                      {naira.format(total / 100)}
+                      {order.priceAdjustmentKobo !== 0 && (
+                        <div className="text-xs text-muted-foreground">
+                          includes {order.priceAdjustmentKobo > 0 ? "+" : ""}
+                          {naira.format(order.priceAdjustmentKobo / 100)} adjustment
+                        </div>
+                      )}
+                    </TableCell>                    
                     <TableCell>
                       {order.deliveryChannel}
                       <div className="text-xs text-muted-foreground">{order.deliveryAddress}</div>
