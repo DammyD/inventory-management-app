@@ -17,7 +17,9 @@ const baseLinks = [
 export function AppSidebar({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
   const router = useRouter();
-  const links = isAdmin ? [...baseLinks, { href: "/users", label: "Users" }] : baseLinks;
+  const links = isAdmin
+    ? [...baseLinks, { href: "/reports", label: "Reports" }, { href: "/users", label: "Users" }]
+    : baseLinks;
 
   return (
     <aside className="w-56 shrink-0 border-r bg-muted/40 p-4">

@@ -11,11 +11,13 @@ type Row = { key: number; sent: string; requested: string };
 
 const selectClass =
   "h-9 w-full rounded-md border border-input bg-background px-3 text-sm";
+const OTHER_CHANNEL = "__other__";
 
-export function OrderForm({ options }: { options: Option[] }) {
+export function OrderForm({ options, channels }: { options: Option[]; channels: string[] }) {
   const firstId = options[0] ? String(options[0].id) : "";
   const [rows, setRows] = useState<Row[]>([{ key: 0, sent: firstId, requested: "" }]);
   const [formKey, setFormKey] = useState(0);
+  const [channelChoice, setChannelChoice] = useState("");
   const priceById = new Map(options.map((o) => [String(o.id), o.priceKobo]));
 
   const [state, formAction, pending] = useActionState(
@@ -24,6 +26,7 @@ export function OrderForm({ options }: { options: Option[] }) {
       if (result?.ok) {
         setRows([{ key: 0, sent: firstId, requested: "" }]);
         setFormKey((k) => k + 1);
+        setChannelChoice("");
       }
       return result;
     },
@@ -52,12 +55,30 @@ export function OrderForm({ options }: { options: Option[] }) {
           <Input name="customerPhone" required />
         </label>
         <label className="space-y-1 text-sm sm:col-span-2">
-          <span>Delivery address</span>
-          <Input name="deliveryAddress" required />
+          <span>Delivery address (not needed for pickup)</span>
+          <Input name="deliveryAddress" />
         </label>
         <label className="space-y-1 text-sm">
           <span>Delivery channel</span>
-          <Input name="deliveryChannel" required />
+          <select
+            value={channelChoice}
+            onChange={(e) => setChannelChoice(e.target.value)}
+            required
+            className={selectClass}
+          >
+            <option value="">Choose a channel</option>
+            {channels.map((channel) => (
+              <option key={channel} value={channel}>
+                {channel}
+              </option>
+            ))}
+            <option value={OTHER_CHANNEL}>Other, type a new one</option>
+          </select>
+          {channelChoice === OTHER_CHANNEL ? (
+            <Input name="deliveryChannel" placeholder="Courier name" required />
+          ) : (
+            <input type="hidden" name="deliveryChannel" value={channelChoice} />
+          )}
         </label>
         <label className="space-y-1 text-sm">
           <span>Payment reference (optional)</span>
@@ -72,9 +93,9 @@ export function OrderForm({ options }: { options: Option[] }) {
           const requestedPrice = row.requested ? priceById.get(row.requested) : undefined;
           const diff =
             row.requested &&
-            row.requested !== row.sent &&
-            sentPrice !== undefined &&
-            requestedPrice !== undefined
+              row.requested !== row.sent &&
+              sentPrice !== undefined &&
+              requestedPrice !== undefined
               ? sentPrice - requestedPrice
               : 0;
 

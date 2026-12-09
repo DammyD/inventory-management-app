@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { isAdmin, requireUser } from "@/lib/session";
-import { naira } from "@/lib/format";
+import { isPickupChannel, naira, statusLabel } from "@/lib/format";
 import { OrderActions } from "@/components/order-actions";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -129,7 +129,7 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
                           {naira.format(order.priceAdjustmentKobo / 100)} adjustment
                         </div>
                       )}
-                    </TableCell>                    
+                    </TableCell>
                     <TableCell>
                       {order.deliveryChannel}
                       <div className="text-xs text-muted-foreground">{order.deliveryAddress}</div>
@@ -144,11 +144,16 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
                               : "secondary"
                         }
                       >
-                        {order.status}
+                       {statusLabel(order.status, isPickupChannel(order.deliveryChannel))}
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <OrderActions orderId={order.id} status={order.status} canCancel={admin} />
+                      <OrderActions
+                        orderId={order.id}
+                        status={order.status}
+                        canCancel={admin}
+                        isPickup={isPickupChannel(order.deliveryChannel)}
+                      />  
                     </TableCell>
                   </TableRow>
                 );

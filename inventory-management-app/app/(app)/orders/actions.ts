@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getSession, isAdmin } from "@/lib/session";
 import { OrderError, placeOrder } from "@/lib/orders";
+import { isPickupChannel } from "@/lib/format";
 
 export type OrderFormState = { ok: boolean; message: string } | null;
 
@@ -23,17 +24,23 @@ export async function createOrder(
   const deliveryAddress = String(formData.get("deliveryAddress") ?? "").trim();
   const deliveryChannel = String(formData.get("deliveryChannel") ?? "").trim();
   const paymentRef = String(formData.get("paymentRef") ?? "").trim();
-const adjustmentRaw = String(formData.get("priceAdjustment") ?? "").trim();
+  const adjustmentRaw = String(formData.get("priceAdjustment") ?? "").trim();
   const adjustmentNaira = adjustmentRaw === "" ? 0 : Number(adjustmentRaw);
   if (!Number.isFinite(adjustmentNaira) || Math.abs(adjustmentNaira) > 10000000) {
     return { ok: false, message: "Enter the price adjustment as a number, or leave it empty." };
   }
   const priceAdjustmentKobo = Math.round(adjustmentNaira * 100);
 
-  if (!customerName || !customerPhone || !deliveryAddress || !deliveryChannel) {
+   if (
+    !customerName ||
+    !customerPhone ||
+    !deliveryChannel ||
+    (!deliveryAddress && !isPickupChannel(deliveryChannel))
+  ) {
     return {
       ok: false,
-      message: "Customer name, phone, address and delivery channel are required.",
+      message:
+        "Customer name, phone and delivery channel are required, plus an address unless it's a pickup.",
     };
   }
 
