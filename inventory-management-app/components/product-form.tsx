@@ -4,9 +4,10 @@ import { useActionState } from "react";
 import { createProduct } from "@/app/(app)/products/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { VariantGrid } from "@/components/variant-grid";
 
-const COLORS = ["black", "beige", "brown", "white"];
-const SIZES = [38, 39, 40, 41, 42];
+// const COLORS = ["black", "beige", "brown", "white"];
+// const SIZES = [38, 39, 40, 41, 42];
 export const TYPES = ["sandal", "slipper", "heel", "sneaker", "other"];
 
 export function ProductForm() {
@@ -48,7 +49,7 @@ export function ProductForm() {
                 <Input name="imageUrl" type="url" />
             </label>
 
-            <div className="space-y-2 text-sm">
+            {/* <div className="space-y-2 text-sm">
                 <p className="font-medium">Stock per color and size</p>
                 <p className="text-muted-foreground">
                     Leave a cell empty if you don&apos;t stock it. Enter 0 to create it with no stock yet.
@@ -85,7 +86,8 @@ export function ProductForm() {
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </div> */}
+            <VariantGrid />
 
             <Button type="submit" disabled={pending}>
                 {pending ? "Saving..." : "Create product"}
