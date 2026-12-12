@@ -2,10 +2,10 @@
 
 Inventory and order management for a small shoe business that sells through WhatsApp.
 
-**Live demo:** _add the link after deployment_
+**Live demo:** 
 Demo login:
 Admin - ibukunoluwadawodu@gmail.com
-password - Emr
+password - Emr1$78%
 
 ![Stock page](./app/assets/img/Screenshot%202026-12-12%20003405.png-invent.png)
 
