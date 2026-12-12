@@ -2,9 +2,11 @@
 
 Inventory and order management for a small shoe business that sells through WhatsApp.
 
-**Live demo:** 
+Live demo: https://benevolent-griffin-70dc90.netlify.app/ 
+
 Demo login:
 Admin - ibukunoluwadawodu@gmail.com
+
 password - Emr1$78%
 
 ![Stock page](./app/assets/img/Screenshot%202026-12-12%20003405.png-invent.png)
