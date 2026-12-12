@@ -13,7 +13,6 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { getSession } from "@/lib/session";
 import { APP_NAME, APP_TAGLINE, CONTACT } from "@/lib/brand";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -78,14 +77,8 @@ function SignInLink({ size = "default" }: { size?: "default" | "lg" }) {
   );
 }
 
-async function Cta({ size = "default" }: { size?: "default" | "lg" }) {
-  const session = await getSession();
-  if (!session) return <SignInLink size={size} />;
-  return (
-    <Link href="/stock" className={buttonVariants({ size })}>
-      Open the app
-    </Link>
-  );
+function Cta({ size = "default" }: { size?: "default" | "lg" }) {
+  return <SignInLink size={size} />;
 }
 
 async function HeroPhotos() {
