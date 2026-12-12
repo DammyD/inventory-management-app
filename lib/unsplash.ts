@@ -52,6 +52,34 @@ const FALLBACK_PHOTOS: LandingPhoto[] = [
     photographer: "Trinh Minh Thu",
     photographerUrl: "https://unsplash.com/@imdauphong",
   },
+  {
+    id: "BaPZMnH2o-s",
+    src: "https://images.unsplash.com/photo-1662132090920-060bba5cdf18?auto=format&fit=crop&w=1080&q=80",
+    alt: "A close-up of a person's feet",
+    photographer: "Konstantin Shmatov",
+    photographerUrl: "https://unsplash.com/@shmatov",
+  },
+  {
+    id: "RGYBDUHYbyM",
+    src: "https://images.unsplash.com/photo-1627141792925-eddee39cf275?auto=format&fit=crop&w=1080&q=80",
+    alt: "Woman in black leather peep toe heeled shoes",
+    photographer: "Femme Spirit",
+    photographerUrl: "https://unsplash.com/@femmespirit",
+  },
+  {
+    id: "62GjTkG9_dM",
+    src: "https://images.unsplash.com/photo-1614634717465-eb3d6bc8d930?auto=format&fit=crop&w=1080&q=80",
+    alt: "Woman in white peep toe heeled sandals",
+    photographer: "Eugenia Pan'kiv",
+    photographerUrl: "https://unsplash.com/@eugenivy_now",
+  },
+  {
+    id: "r0YH_Dz_Zw4",
+    src: "https://images.unsplash.com/photo-1563112643-5b286536a949?auto=format&fit=crop&w=1080&q=80",
+    alt: "Grayscale photo of woman's foot wearing open toe sandals",
+    photographer: "Jackson Sylvester",
+    photographerUrl: "https://unsplash.com/@jahkey87",
+  },
 ];
 
 async function fetchPhotos(): Promise<LandingPhoto[]> {
