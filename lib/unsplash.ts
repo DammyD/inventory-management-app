@@ -28,7 +28,7 @@ async function fetchPhotos(): Promise<LandingPhoto[]> {
   cacheLife("hours");
 
   const key = process.env.UNSPLASH_ACCESS_KEY;
-  if (!key) throw new Error("UNSPLASH_ACCESS_KEY is not set.");
+  if (!key) return [];
 
   // Optional: point this at a collection you curated on Unsplash for a consistent look.
   const collectionId = process.env.UNSPLASH_COLLECTION_ID;
