@@ -201,7 +201,7 @@ export default function LandingPage() {
               {APP_NAME}
             </a>
             <p className="text-sm text-muted-foreground">
-              Built with Next.js, TypeScript, Prisma and PostgreSQL. &copy; {new Date().getFullYear()} by DammyD.
+              Built with Next.js, TypeScript, Prisma and PostgreSQL. &copy; 2026 by DammyD.
             </p>
           </div>
           <nav className="flex gap-6 text-sm text-muted-foreground">
