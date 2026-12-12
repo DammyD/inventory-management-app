@@ -23,12 +23,43 @@ type ApiPhoto = {
   user: { name: string; links: { html: string } };
 };
 
+const FALLBACK_PHOTOS: LandingPhoto[] = [
+  {
+    id: "9urrzNhb3PU",
+    src: "https://images.unsplash.com/photo-1590099033615-be195f8d575c?auto=format&fit=crop&w=1080&q=80",
+    alt: "Gray leather peep toe sandals",
+    photographer: "Chitto Cancio",
+    photographerUrl: "https://unsplash.com/@chitz201",
+  },
+  {
+    id: "be4eoee4who",
+    src: "https://images.unsplash.com/photo-1613987876445-fcb353cd8e27?auto=format&fit=crop&w=1080&q=80",
+    alt: "Red and white shoe by a table",
+    photographer: "Mona Siswanto",
+    photographerUrl: "https://unsplash.com/@monsswnt",
+  },
+  {
+    id: "_pdbqMcNWus",
+    src: "https://images.unsplash.com/photo-1553545985-1e0d8781d5db?auto=format&fit=crop&w=1080&q=80",
+    alt: "Woman wearing brown leather sandals",
+    photographer: "Apostolos Vamvouras",
+    photographerUrl: "https://unsplash.com/@apostolosv",
+  },
+  {
+    id: "s7TceQs70xs",
+    src: "https://images.unsplash.com/photo-1585488434451-7ee645d0574b?auto=format&fit=crop&w=1080&q=80",
+    alt: "Black and pink peep toe sandals",
+    photographer: "Trinh Minh Thu",
+    photographerUrl: "https://unsplash.com/@imdauphong",
+  },
+];
+
 async function fetchPhotos(): Promise<LandingPhoto[]> {
   "use cache";
   cacheLife("hours");
 
   const key = process.env.UNSPLASH_ACCESS_KEY;
-  if (!key) return [];
+  if (!key) return FALLBACK_PHOTOS;
 
   // Optional: point this at a collection you curated on Unsplash for a consistent look.
   const collectionId = process.env.UNSPLASH_COLLECTION_ID;
@@ -59,6 +90,6 @@ export async function getLandingPhotos(): Promise<LandingPhoto[]> {
     return await fetchPhotos();
   } catch (error) {
     console.error("Could not load landing photos:", error);
-    return [];
+    return FALLBACK_PHOTOS;
   }
 }
