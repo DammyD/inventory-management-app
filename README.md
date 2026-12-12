@@ -4,10 +4,12 @@ Inventory and order management for a small shoe business that sells through What
 
 Live demo: https://benevolent-griffin-70dc90.netlify.app/ 
 
-Demo login:
-Admin - ibukunoluwadawodu@gmail.com
+**Demo login** (fake data, resets periodically)
 
-password - Emr1$78%
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | demo-admin@example.com | Inv1$01% |
+| Staff | demo-staff@example.com | Inv2$012% |
 
 ![Stock page](./app/assets/img/Screenshot%202026-12-12%20003405.png-invent.png)
 
